@@ -1,29 +1,29 @@
-# Classification du trafic rÃ©seau d'un campus â€” UNSW-NB15
+# Classification du trafic réseau d'un campus — UNSW-NB15
 
-Analyse exploratoire, prÃ©traitement et modÃ©lisation binaire (trafic normal / attaque)
-sur le jeu de donnÃ©es public **UNSW-NB15**.
+Analyse exploratoire, prétraitement et modélisation binaire (trafic normal / attaque)
+sur le jeu de données public **UNSW-NB15**.
 
-Le projet suit trois Ã©tapes : comprendre les donnÃ©es (`01_eda`), construire des jeux
-d'entraÃ®nement et de test propres (`02_preprocessing`), puis entraÃ®ner et comparer
-quatre modÃ¨les (`03_models`).
+Le projet suit trois étapes : comprendre les données (`01_eda`), construire des jeux
+d'entraînement et de test propres (`02_preprocessing`), puis entraîner et comparer
+quatre modèles (`03_models`).
 
-## Contenu du dÃ©pÃ´t
+## Contenu du dépôt
 
 ```
-â”œâ”€â”€ notebooks/
-â”‚   â”œâ”€â”€ 01_eda.ipynb            # analyse exploratoire
-â”‚   â”œâ”€â”€ 02_preprocessing.ipynb  # nettoyage, features, folds, pipelines
-â”‚   â””â”€â”€ 03_models.ipynb         # modÃ¨les, seuils, SHAP, analyse d'erreurs
-â”œâ”€â”€ requirements.txt
-â””â”€â”€ README.md
+??? notebooks/
+?   ??? 01_eda.ipynb            # analyse exploratoire
+?   ??? 02_preprocessing.ipynb  # nettoyage, features, folds, pipelines
+?   ??? 03_models.ipynb         # modèles, seuils, SHAP, analyse d'erreurs
+??? requirements.txt
+??? README.md
 ```
 
-Les donnÃ©es, les artefacts (`data/processed`, `artifacts/`) et le rapport Word/PDF ne
-sont pas versionnÃ©s : ils se rÃ©gÃ©nÃ¨rent avec les notebooks.
+Les données, les artefacts (`data/processed`, `artifacts/`) et le rapport Word/PDF ne
+sont pas versionnés : ils se régénèrent avec les notebooks.
 
-## DonnÃ©es
+## Données
 
-TÃ©lÃ©charger les deux fichiers CSV du jeu UNSW-NB15 :
+Télécharger les deux fichiers CSV du jeu UNSW-NB15 :
 
 - `UNSW_NB15_training-set.csv`
 - `UNSW_NB15_testing-set.csv`
@@ -34,8 +34,8 @@ Puis les placer dans `data/` :
 
 ```
 data/
-â”œâ”€â”€ UNSW_NB15_training-set.csv
-â””â”€â”€ UNSW_NB15_testing-set.csv
+??? UNSW_NB15_training-set.csv
+??? UNSW_NB15_testing-set.csv
 ```
 
 ## Installation
@@ -50,47 +50,47 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## ExÃ©cution
+## Exécution
 
-Lancer Jupyter depuis la racine du projet (ou depuis `notebooks/`, les chemins gÃ¨rent
+Lancer Jupyter depuis la racine du projet (ou depuis `notebooks/`, les chemins gèrent
 les deux cas) :
 
 ```bash
 jupyter lab
 ```
 
-Puis exÃ©cuter les notebooks dans l'ordre :
+Puis exécuter les notebooks dans l'ordre :
 
-1. **`01_eda.ipynb`** â€” constats, distributions, doublons, corrÃ©lations.
-2. **`02_preprocessing.ipynb`** â€” Ã©crit `data/processed/*.parquet` et
+1. **`01_eda.ipynb`** — constats, distributions, doublons, corrélations.
+2. **`02_preprocessing.ipynb`** — écrit `data/processed/*.parquet` et
    `artifacts/pipeline_*.joblib`.
-3. **`03_models.ipynb`** â€” lit ces fichiers, entraÃ®ne les modÃ¨les et produit les
-   tableaux et figures de la partie modÃ©lisation.
+3. **`03_models.ipynb`** — lit ces fichiers, entraîne les modèles et produit les
+   tableaux et figures de la partie modélisation.
 
-## MÃ©thode
+## Méthode
 
 - **Cible** : `label` (0 = normal, 1 = attaque). `attack_cat` est exclue des variables
-  d'entrÃ©e, car c'est la version dÃ©taillÃ©e de la cible (fuite directe).
-- **Doublons** : les lignes identiques sont repÃ©rÃ©es par hachage, les folds sont
-  calculÃ©s sur les flux uniques puis propagÃ©s aux copies. Un flux et ses doublons
-  restent donc dans le mÃªme fold.
+  d'entrée, car c'est la version détaillée de la cible (fuite directe).
+- **Doublons** : les lignes identiques sont repérées par hachage, les folds sont
+  calculés sur les flux uniques puis propagés aux copies. Un flux et ses doublons
+  restent donc dans le même fold.
 - **Deux branches de features** :
   - *arbres* : 62 variables, valeurs brutes + one-hot ;
-  - *linÃ©aire* : 49 variables, `log1p` sur les colonnes asymÃ©triques, standardisation
-    et suppression des colonnes corrÃ©lÃ©es Ã  plus de 0,95 (Spearman).
-- **ModÃ¨les** : rÃ©gression logistique, MLP, forÃªt alÃ©atoire, XGBoost.
-- **Seuil** : choisi sur les probabilitÃ©s out-of-fold du train, jamais sur le test.
+  - *linéaire* : 49 variables, `log1p` sur les colonnes asymétriques, standardisation
+    et suppression des colonnes corrélées à plus de 0,95 (Spearman).
+- **Modèles** : régression logistique, MLP, forêt aléatoire, XGBoost.
+- **Seuil** : choisi sur les probabilités out-of-fold du train, jamais sur le test.
 - **Graine** : `random_state = 42` partout.
 
-## RÃ©sultats (test officiel, seuil 0,5)
+## Résultats (test officiel, seuil 0,5)
 
-| ModÃ¨le | F1 (validation croisÃ©e) | F1 test | PR-AUC test | FNR | FPR |
+| Modèle | F1 (validation croisée) | F1 test | PR-AUC test | FNR | FPR |
 |---|---|---|---|---|---|
 | XGBoost | 0,9636 | **0,9175** | **0,9883** | 3,48 % | 17,01 % |
-| ForÃªt alÃ©atoire | **0,9645** | 0,9107 | 0,9864 | 2,48 % | 20,41 % |
+| Forêt aléatoire | **0,9645** | 0,9107 | 0,9864 | 2,48 % | 20,41 % |
 | MLP | 0,9615 | 0,8816 | 0,9837 | 1,85 % | 30,02 % |
-| RÃ©gression logistique | 0,9503 | 0,8675 | 0,9664 | 7,46 % | 25,50 % |
+| Régression logistique | 0,9503 | 0,8675 | 0,9664 | 7,46 % | 25,50 % |
 
-Les Fuzzers restent la famille la plus difficile Ã  dÃ©tecter (rappel 0,767 pour
+Les Fuzzers restent la famille la plus difficile à détecter (rappel 0,767 pour
 XGBoost), tandis que Generic, DoS et Reconnaissance sont quasiment parfaits.
 
