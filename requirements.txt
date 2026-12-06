@@ -18,3 +18,7 @@ shap>=0.51
 nbformat>=5.9
 nbconvert>=7.0
 ipykernel>=6.0
+
+# Intégration LLM
+google-genai>=3.6
+python-dotenv>=1.2
