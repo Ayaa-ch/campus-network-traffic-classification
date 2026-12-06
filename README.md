@@ -188,17 +188,3 @@ Gemini est utilisé comme outil de rédaction, pas comme classifieur :
 
 Une explication produite uniquement à partir des valeurs brutes, sans SHAP, serait une interprétation plausible mais non fidèle au modèle. Elle n'est donc pas utilisée comme preuve.
 
-## Limites
-
-- UNSW-NB15 est un jeu de données public de référence, différent d'un trafic réel de campus.
-- Les doublons et les profils répétés peuvent influencer les scores malgré la stratégie de folds.
-- Le seuil choisi sur l'OOF ne se transfère pas toujours parfaitement au test.
-- Les explications SHAP décrivent le comportement du modèle, pas une causalité réseau.
-- Les explications générées par LLM doivent être relues : elles ne remplacent pas une analyse de sécurité.
-
-## Reproductibilité
-
-- Graine aléatoire : `random_state = 42`.
-- Les folds sont fixés dans `02_preprocessing.ipynb`.
-- Les pipelines sont sérialisés dans `artifacts/`.
-- Les résultats peuvent être régénérés en exécutant les notebooks dans l'ordre.
